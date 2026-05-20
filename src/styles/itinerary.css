@@ -1,0 +1,65 @@
+/* ===== Timeline Layout ===== */
+.timeline { position: relative; padding-left: 60px; }
+.timeline__line { position: absolute; left: 30px; top: 0; bottom: 0; width: 2px; background: var(--border-light); }
+
+/* ===== Day Plan ===== */
+.day-plan { margin-bottom: var(--space-6); }
+.day-plan__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); cursor: pointer; transition: background var(--transition-fast); margin-bottom: var(--space-3); }
+.day-plan__header:hover { background: var(--bg-secondary); }
+.day-plan__title { font-family: var(--font-heading); font-weight: var(--fw-semibold); }
+.day-plan__date { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.day-plan__cost { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--primary); background: var(--primary-50); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); }
+.day-plan__body { overflow: hidden; transition: max-height 0.3s ease; }
+.day-plan__body--collapsed { max-height: 0; }
+.day-plan__body--expanded { max-height: 2000px; }
+
+/* ===== Activity Item ===== */
+.activity { display: flex; gap: var(--space-4); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-2); border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-light); border-left: 3px solid var(--border-medium); position: relative; transition: background var(--transition-fast); }
+.activity:hover { background: var(--bg-secondary); }
+.activity--transport { border-left-color: #3B82F6; }
+.activity--food { border-left-color: #F59E0B; }
+.activity--attraction { border-left-color: #10B981; }
+.activity--shopping { border-left-color: #EC4899; }
+.activity--hotel { border-left-color: #8B5CF6; }
+.activity--rest { border-left-color: #6B7280; }
+.activity__icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; background: var(--bg-secondary); }
+.activity__content { flex: 1; min-width: 0; }
+.activity__time { font-size: var(--fs-xs); color: var(--text-tertiary); margin-bottom: var(--space-1); }
+.activity__name { font-weight: var(--fw-semibold); font-size: var(--fs-sm); margin-bottom: var(--space-1); }
+.activity__desc { font-size: var(--fs-xs); color: var(--text-secondary); }
+.activity__cost { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--primary); white-space: nowrap; align-self: center; }
+.activity__remove { position: absolute; top: var(--space-2); right: var(--space-2); width: 24px; height: 24px; border-radius: var(--radius-circle); border: none; background: var(--danger-light, hsl(0, 70%, 95%)); color: var(--danger); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; opacity: 0; transition: opacity var(--transition-fast); }
+.activity:hover .activity__remove { opacity: 1; }
+.activity__remove--visible { opacity: 1; }
+
+/* ===== Daily Expense Summary ===== */
+.daily-expense { padding: var(--space-4); background: var(--bg-secondary); border-radius: var(--radius-md); margin-top: var(--space-3); margin-bottom: var(--space-4); }
+.daily-expense__row { display: flex; justify-content: space-between; font-size: var(--fs-sm); padding: var(--space-1) 0; }
+.daily-expense__total { border-top: 1px solid var(--border-light); margin-top: var(--space-2); padding-top: var(--space-2); font-weight: var(--fw-bold); }
+.daily-expense__bar { height: 6px; border-radius: var(--radius-pill); background: var(--bg-tertiary); overflow: hidden; margin-top: var(--space-3); display: flex; }
+.daily-expense__bar-seg { height: 100%; transition: width var(--transition-normal); }
+
+/* ===== Itinerary Page Layout ===== */
+.itinerary-layout { display: grid; grid-template-columns: 1fr 300px; gap: var(--space-6); }
+.itinerary-sidebar { position: sticky; top: 100px; align-self: start; }
+.itinerary-sidebar__card { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); margin-bottom: var(--space-4); }
+.itinerary-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); }
+
+/* ===== Itinerary Editor Modal ===== */
+.itin-editor-form { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* ===== Print Styles ===== */
+@media print {
+  .navbar, .footer, .itinerary-actions, .itinerary-sidebar, .activity__remove, button { display: none !important; }
+  .day-plan__body--collapsed { max-height: none !important; }
+  .day-plan { page-break-inside: avoid; }
+  .itinerary-layout { grid-template-columns: 1fr; }
+  body { font-size: 12px; }
+}
+
+@media (max-width: 768px) {
+  .itinerary-layout { grid-template-columns: 1fr; }
+  .itinerary-sidebar { position: static; }
+  .timeline { padding-left: 0; }
+  .timeline__line { display: none; }
+}

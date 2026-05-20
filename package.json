@@ -1,0 +1,24 @@
+{
+  "name": "simpligo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-google-maps/api": "^2.20.8",
+    "@supabase/supabase-js": "^2.106.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "chart.js": "^4.5.1",
+    "lucide-react": "^1.16.0",
+    "react": "^19.2.6",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.15.1",
+    "vite": "^6.4.2"
+  }
+}

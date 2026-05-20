@@ -1,0 +1,51 @@
+/* ===== Expense Form ===== */
+.expense-form { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: var(--space-3); align-items: end; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); margin-bottom: var(--space-6); }
+
+/* ===== Expense Card ===== */
+.expense-card { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-light); border-left: 3px solid var(--border-medium); margin-bottom: var(--space-2); transition: background var(--transition-fast); position: relative; }
+.expense-card:hover { background: var(--bg-secondary); }
+.expense-card--food { border-left-color: #F59E0B; }
+.expense-card--transport { border-left-color: #3B82F6; }
+.expense-card--hotel { border-left-color: #8B5CF6; }
+.expense-card--shopping { border-left-color: #EC4899; }
+.expense-card--misc { border-left-color: #6B7280; }
+.expense-card__icon { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.expense-card__content { flex: 1; min-width: 0; }
+.expense-card__desc { font-weight: var(--fw-medium); font-size: var(--fs-sm); }
+.expense-card__date { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.expense-card__amount { font-weight: var(--fw-bold); color: var(--primary); white-space: nowrap; }
+.expense-card__delete { position: absolute; top: var(--space-2); right: var(--space-2); width: 24px; height: 24px; border-radius: var(--radius-circle); border: none; background: var(--danger-light, hsl(0,70%,95%)); color: var(--danger); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; opacity: 0; transition: opacity var(--transition-fast); }
+.expense-card:hover .expense-card__delete { opacity: 1; }
+
+/* ===== Expense Charts ===== */
+.expense-charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-8); }
+.expense-chart-card { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); }
+.expense-chart-card h3 { font-size: var(--fs-md); margin-bottom: var(--space-4); }
+
+/* ===== Budget vs Actual ===== */
+.bva-progress { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); margin-bottom: var(--space-6); }
+.bva-bar { height: 12px; border-radius: var(--radius-pill); background: var(--bg-tertiary); overflow: hidden; margin: var(--space-3) 0; }
+.bva-bar__fill { height: 100%; border-radius: var(--radius-pill); transition: width 0.5s ease; }
+.bva-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-light); }
+.bva-row:last-child { border-bottom: none; }
+.bva-row__bars { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); }
+.bva-row__bar { height: 8px; border-radius: var(--radius-pill); }
+.bva-row__diff { font-size: var(--fs-xs); font-weight: var(--fw-semibold); white-space: nowrap; min-width: 80px; text-align: right; }
+
+.bva-remaining { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-light); text-align: center; }
+.bva-remaining__value { font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--primary); font-family: var(--font-heading); }
+.bva-remaining__label { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: var(--space-1); }
+
+/* Empty state */
+.expense-empty { text-align: center; padding: var(--space-8); color: var(--text-secondary); }
+.expense-empty__icon { font-size: 3rem; margin-bottom: var(--space-3); }
+
+/* Toast notification */
+.expense-toast { position: fixed; bottom: var(--space-5); right: var(--space-5); padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); background: var(--success); color: #fff; font-size: var(--fs-sm); font-weight: var(--fw-medium); z-index: 1000; animation: slideUp 0.3s ease, fadeOut 0.3s ease 2s forwards; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+@media (max-width: 768px) {
+  .expense-form { grid-template-columns: 1fr; }
+  .expense-charts { grid-template-columns: 1fr; }
+}
