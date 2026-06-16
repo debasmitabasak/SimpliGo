@@ -96,12 +96,11 @@
 .nav-search__icon {
   position: absolute;
   left: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-tertiary);
   pointer-events: none;
   flex-shrink: 0;
   transition: color var(--transition-fast);
 }
-.navbar--scrolled .nav-search__icon { color: var(--text-tertiary); }
 .nav-search__bar:focus-within .nav-search__icon { color: var(--primary); }
 .nav-search__input {
   width: 100%;
@@ -111,13 +110,11 @@
   outline: none;
   font-size: var(--fs-sm);
   font-family: var(--font-body);
-  color: #fff;
+  color: var(--text-primary);
   transition: color var(--transition-fast);
 }
-.navbar--scrolled .nav-search__input { color: var(--text-primary); }
 .nav-search__bar:focus-within .nav-search__input { color: var(--text-primary); }
-.nav-search__input::placeholder { color: rgba(255, 255, 255, 0.5); }
-.navbar--scrolled .nav-search__input::placeholder { color: var(--text-tertiary); }
+.nav-search__input::placeholder { color: var(--text-tertiary); }
 .nav-search__bar:focus-within .nav-search__input::placeholder { color: var(--text-tertiary); }
 .nav-search__clear {
   position: absolute;

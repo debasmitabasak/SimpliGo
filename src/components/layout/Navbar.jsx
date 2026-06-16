@@ -200,7 +200,6 @@ export default function Navbar() {
                     <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-tertiary)' }}>{user.email}</div>
                   </div>
                   {[
-                    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
                     { to: '/profile', icon: User, label: 'Profile' },
                     { to: '/saved', icon: Heart, label: 'Saved Trips' },
                   ].map(item => (

@@ -13,7 +13,7 @@ export default function TripSummary({ trip, directions, onSave }) {
   const { user } = useAuth()
   const { saveTrip, deleteTrip } = useTrip()
   const [wikiDesc, setWikiDesc] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(trip.is_saved || false)
   const [saving, setSaving] = useState(false)
 
   const dest = trip.destinationData

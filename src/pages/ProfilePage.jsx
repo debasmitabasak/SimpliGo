@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, Check, X, LogOut, Map, Heart, Wallet } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useTrip } from '../context/TripContext'
+import { supabase } from '../lib/supabase'
 import PageWrapper from '../components/layout/PageWrapper'
 import Button from '../components/common/Button'
 import '../styles/auth.css'
@@ -10,6 +12,7 @@ const preferenceOptions = ['Adventure', 'Nature', 'Food', 'History', 'Shopping',
 
 export default function ProfilePage() {
   const { user, updateProfile, signOut } = useAuth()
+  const { trips, fetchUserTrips } = useTrip()
   const navigate = useNavigate()
 
   const [editingName, setEditingName] = useState(false)
@@ -17,6 +20,8 @@ export default function ProfilePage() {
   const [preferences, setPreferences] = useState(user?.travel_preferences || [])
   const [prefsChanged, setPrefsChanged] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [totalSpent, setTotalSpent] = useState(0)
+  const [savedCount, setSavedCount] = useState(0)
 
   useEffect(() => {
     if (user) {
@@ -24,6 +29,43 @@ export default function ProfilePage() {
       setPreferences(user.travel_preferences || [])
     }
   }, [user])
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserTrips(user.id)
+      fetchStats()
+    }
+  }, [user?.id])
+
+  const fetchStats = async () => {
+    try {
+      // Fetch total expenses
+      const { data: expenses } = await supabase
+        .from('expenses')
+        .select('amount')
+        .eq('user_id', user.id)
+      const spent = expenses?.reduce((sum, e) => sum + (e.amount || 0), 0) || 0
+      setTotalSpent(spent)
+
+      // Fetch favorites count
+      const { data: favs } = await supabase
+        .from('favorites')
+        .select('id')
+        .eq('user_id', user.id)
+      const favCount = favs?.length || 0
+      setSavedCount(favCount)
+    } catch (err) {
+      console.error('Failed to fetch stats:', err)
+    }
+  }
+
+  // Re-calculate saved count when trips change
+  useEffect(() => {
+    if (trips.length > 0 && user?.id) {
+      const savedFromTrips = new Set(trips.filter(t => t.is_saved).map(t => t.destination))
+      setSavedCount(prev => Math.max(savedFromTrips.size, prev))
+    }
+  }, [trips])
 
   const getInitials = () => {
     if (!user?.full_name) return '?'
@@ -141,17 +183,17 @@ export default function ProfilePage() {
         <div className="profile-stats">
           <div className="profile-stat-card">
             <Map size={24} style={{ color: 'var(--primary)', margin: '0 auto var(--space-2)' }} />
-            <div className="stat-value">0</div>
+            <div className="stat-value">{trips.length}</div>
             <div className="stat-label">Total Trips</div>
           </div>
           <div className="profile-stat-card">
             <Heart size={24} style={{ color: 'var(--danger)', margin: '0 auto var(--space-2)' }} />
-            <div className="stat-value">0</div>
+            <div className="stat-value">{savedCount}</div>
             <div className="stat-label">Saved Destinations</div>
           </div>
           <div className="profile-stat-card">
             <Wallet size={24} style={{ color: 'var(--success)', margin: '0 auto var(--space-2)' }} />
-            <div className="stat-value">₹0</div>
+            <div className="stat-value">₹{totalSpent.toLocaleString()}</div>
             <div className="stat-label">Total Spent</div>
           </div>
         </div>

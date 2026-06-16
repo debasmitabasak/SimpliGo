@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin, Receipt, Compass } from 'lucide-react'
+import { MapPin, Receipt } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTrip } from '../context/TripContext'
 import { supabase } from '../lib/supabase'
@@ -60,7 +60,6 @@ export default function DashboardPage() {
       <div className="dashboard-actions">
         <Button variant="accent" icon={MapPin} onClick={() => navigate('/plan')}>Plan New Trip</Button>
         <Button variant="outline" icon={Receipt} onClick={() => navigate('/expenses')}>Track Expenses</Button>
-        <Button variant="outline" icon={Compass} onClick={() => navigate('/')}>Explore Destinations</Button>
       </div>
 
       {/* Two-Column Layout */}
