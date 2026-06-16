@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Globe, MessageCircle, Users, PlayCircle, Mail, Phone, Send } from 'lucide-react'
+import { Globe, MessageCircle, Users, PlayCircle, Mail, Phone } from 'lucide-react'
 import '../../styles/layout.css'
 
 const quickLinks = [
   { to: '/', label: 'Home' },
   { to: '/plan', label: 'Plan a Trip' },
-  { to: '/explore/goa', label: 'Explore Destinations' },
+  { to: '/explore', label: 'Explore Destinations' },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/budget', label: 'Budget Calculator' },
 ]
@@ -65,20 +65,7 @@ export default function Footer() {
             <Phone size={16} />
             <span>+91 98765 43210</span>
           </div>
-          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginTop: 'var(--space-4)' }}>
-            Subscribe to our newsletter
-          </p>
-          <div className="footer__newsletter">
-            <input
-              type="email"
-              placeholder="Your email"
-              className="footer__newsletter-input"
-              aria-label="Newsletter email"
-            />
-            <button className="btn btn--primary btn--sm" aria-label="Subscribe">
-              <Send size={14} />
-            </button>
-          </div>
+
         </div>
       </div>
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import HeroSection from '../components/home/HeroSection'
-import SearchTrip from '../components/home/SearchTrip'
 import PopularDestinations from '../components/home/PopularDestinations'
 import TravelCategories from '../components/home/TravelCategories'
 import InspirationCards from '../components/home/InspirationCards'
@@ -44,10 +43,6 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-
-      <ScrollSection>
-        <SearchTrip />
-      </ScrollSection>
 
       <ScrollSection>
         <PopularDestinations />

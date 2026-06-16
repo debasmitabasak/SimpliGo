@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
-import { Star, Shield, Calendar } from 'lucide-react'
+import { Star, Shield, Calendar, MapPin as MapPinIcon, Route, X } from 'lucide-react'
+import { GoogleMap, useJsApiLoader, Marker, DirectionsRenderer } from '@react-google-maps/api'
 import { destinations } from '../data/destinations'
 import { entryFees } from '../data/entryFees'
 import { safetyData } from '../data/safety'
@@ -24,6 +25,14 @@ export default function ExplorerPage() {
   const [category, setCategory] = useState('all')
   const [wikiDesc, setWikiDesc] = useState('')
   const [selectedPlace, setSelectedPlace] = useState(null)
+  const [selectedPlaces, setSelectedPlaces] = useState([])
+  const [showRouteMap, setShowRouteMap] = useState(false)
+  const [routeDirections, setRouteDirections] = useState(null)
+
+  const { isLoaded: mapsLoaded } = useJsApiLoader({
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '',
+    libraries: ['places', 'directions']
+  })
 
   const lat = dest?.coords?.[0]
   const lng = dest?.coords?.[1]
@@ -45,6 +54,38 @@ export default function ExplorerPage() {
   const matchFee = (place) => {
     return fees.find(f => place.name?.toLowerCase().includes(f.name.toLowerCase())) || undefined
   }
+
+  const togglePlaceSelection = useCallback((place) => {
+    setSelectedPlaces(prev => {
+      const exists = prev.find(p => p.placeId === place.placeId)
+      if (exists) return prev.filter(p => p.placeId !== place.placeId)
+      if (prev.length >= 8) return prev // max 8 waypoints
+      return [...prev, place]
+    })
+  }, [])
+
+  const calculateRoute = useCallback(() => {
+    if (!window.google || selectedPlaces.length < 2) return
+    setShowRouteMap(true)
+
+    const directionsService = new window.google.maps.DirectionsService()
+    const origin = { lat: selectedPlaces[0].lat, lng: selectedPlaces[0].lng }
+    const destination = { lat: selectedPlaces[selectedPlaces.length - 1].lat, lng: selectedPlaces[selectedPlaces.length - 1].lng }
+    const waypoints = selectedPlaces.slice(1, -1).map(p => ({
+      location: { lat: p.lat, lng: p.lng },
+      stopover: true
+    }))
+
+    directionsService.route({
+      origin,
+      destination,
+      waypoints,
+      travelMode: window.google.maps.TravelMode.DRIVING,
+      optimizeWaypoints: true
+    }, (result, status) => {
+      if (status === 'OK') setRouteDirections(result)
+    })
+  }, [selectedPlaces])
 
   if (!dest) {
     return <PageWrapper title="Not Found"><p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: 'var(--space-12)' }}>Destination not found.</p></PageWrapper>
@@ -90,6 +131,9 @@ export default function ExplorerPage() {
               place={place}
               entryFee={matchFee(place)}
               onClick={() => setSelectedPlace(place)}
+              selectable={true}
+              selected={selectedPlaces.some(p => p.placeId === place.placeId)}
+              onToggleSelect={togglePlaceSelection}
             />
           ))}
         </div>
@@ -97,6 +141,65 @@ export default function ExplorerPage() {
         <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: 'var(--space-8)' }}>
           No attractions found for this category. Try "All" to see everything.
         </p>
+      )}
+
+      {/* Selected Places Panel */}
+      {selectedPlaces.length > 0 && (
+        <div className="route-panel">
+          <div className="route-panel__header">
+            <h3><Route size={18} /> Selected Places ({selectedPlaces.length})</h3>
+            <button className="route-panel__close" onClick={() => { setSelectedPlaces([]); setShowRouteMap(false); setRouteDirections(null) }}>
+              <X size={16} />
+            </button>
+          </div>
+          <div className="route-panel__list">
+            {selectedPlaces.map((p, i) => (
+              <div key={p.placeId} className="route-panel__item">
+                <span className="route-panel__number">{i + 1}</span>
+                <span className="route-panel__name">{p.name}</span>
+                <button className="route-panel__remove" onClick={() => togglePlaceSelection(p)}>
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+          {selectedPlaces.length >= 2 && (
+            <button
+              className="btn btn--primary"
+              style={{ width: '100%', justifyContent: 'center', marginTop: 'var(--space-3)' }}
+              onClick={calculateRoute}
+            >
+              <Route size={16} /> Show Route on Map
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Route Map */}
+      {showRouteMap && mapsLoaded && (
+        <div style={{ marginTop: 'var(--space-6)', marginBottom: 'var(--space-6)' }}>
+          <h3 style={{ marginBottom: 'var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Route size={20} /> Your Route
+          </h3>
+          <div className="route-map-container">
+            <GoogleMap
+              mapContainerStyle={{ width: '100%', height: '100%' }}
+              center={{ lat: selectedPlaces[0]?.lat || lat, lng: selectedPlaces[0]?.lng || lng }}
+              zoom={12}
+              options={{
+                fullscreenControl: true,
+                zoomControl: true,
+                streetViewControl: false,
+                mapTypeControl: false
+              }}
+            >
+              {routeDirections && <DirectionsRenderer directions={routeDirections} options={{ polylineOptions: { strokeColor: '#0d9488', strokeWeight: 4 } }} />}
+              {!routeDirections && selectedPlaces.map((p, i) => (
+                <Marker key={p.placeId} position={{ lat: p.lat, lng: p.lng }} label={{ text: String(i + 1), color: '#fff', fontWeight: 'bold' }} />
+              ))}
+            </GoogleMap>
+          </div>
+        </div>
       )}
 
       {/* Detail Modal */}

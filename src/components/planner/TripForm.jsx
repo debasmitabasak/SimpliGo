@@ -44,7 +44,17 @@ export default function TripForm({ onSubmit }) {
     interests: []
   })
 
-  const update = (field, value) => setForm(prev => ({ ...prev, [field]: value }))
+  const update = (field, value) => setForm(prev => {
+    const next = { ...prev, [field]: value }
+    // Auto-clear travel type if it becomes invalid after traveler count changes
+    if (field === 'travelers') {
+      const v = value
+      if (v === 1 && prev.travelType !== 'solo') next.travelType = ''
+      if (v > 1 && prev.travelType === 'solo') next.travelType = ''
+      if (v > 2 && (prev.travelType === 'solo' || prev.travelType === 'couple')) next.travelType = ''
+    }
+    return next
+  })
 
   const validate = () => {
     setError('')
@@ -94,6 +104,14 @@ export default function TripForm({ onSubmit }) {
   const days = form.startDate && form.endDate && form.endDate >= form.startDate
     ? getDaysBetween(form.startDate, form.endDate) : 0
   const nights = Math.max(days - 1, 0)
+
+  // Filter travel types based on number of travelers
+  const filteredTravelTypes = travelTypes.filter(t => {
+    if (form.travelers === 1) return t.id === 'solo'
+    if (form.travelers === 2) return true // show all for 2 travelers
+    if (form.travelers > 2) return t.id !== 'solo' && t.id !== 'couple'
+    return true
+  })
 
   return (
     <div className="trip-form">
@@ -188,8 +206,8 @@ export default function TripForm({ onSubmit }) {
             </div>
             <div className="input-group" style={{ marginTop: 'var(--space-6)' }}>
               <label>Travel Type</label>
-              <div className="radio-cards radio-cards--4">
-                {travelTypes.map(t => (
+              <div className={`radio-cards radio-cards--${filteredTravelTypes.length}`}>
+                {filteredTravelTypes.map(t => (
                   <div key={t.id} className={`radio-card ${form.travelType === t.id ? 'radio-card--selected' : ''}`} onClick={() => update('travelType', t.id)}>
                     <div className="radio-card__icon"><t.icon size={24} /></div>
                     <div className="radio-card__title">{t.title}</div>

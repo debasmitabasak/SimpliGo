@@ -79,10 +79,90 @@ export function TripProvider({ children }) {
     }
   }, [activeTrip])
 
+  const saveTrip = useCallback(async (tripData) => {
+    setLoading(true)
+    try {
+      // Check if trip already exists (for local/temp trips)
+      if (tripData.id && !String(tripData.id).startsWith('local-')) {
+        // Trip already in DB, just update is_saved flag
+        const { data, error } = await supabase
+          .from('trips')
+          .update({ is_saved: true })
+          .eq('id', tripData.id)
+          .select()
+          .single()
+        if (error) throw error
+        setTrips(prev => prev.map(t => t.id === tripData.id ? data : t))
+        if (activeTrip?.id === tripData.id) setActiveTrip(data)
+        return data
+      } else {
+        // New trip - insert into database
+        const insertData = {
+          user_id: tripData.user_id,
+          destination: tripData.destination,
+          source: tripData.source,
+          start_date: tripData.startDate || tripData.start_date,
+          end_date: tripData.endDate || tripData.end_date,
+          travelers: tripData.travelers,
+          travel_type: tripData.travelType || tripData.travel_type,
+          budget_tier: tripData.budgetTier || tripData.budget_tier,
+          interests: tripData.interests,
+          estimated_budget: tripData.estimated_budget || 0,
+          is_saved: true,
+          status: 'planned'
+        }
+        const { data, error } = await supabase
+          .from('trips')
+          .insert(insertData)
+          .select()
+          .single()
+        if (error) throw error
+        setTrips(prev => [data, ...prev])
+        setActiveTrip(data)
+        return data
+      }
+    } catch (err) {
+      console.error('Failed to save trip:', err)
+      return null
+    } finally {
+      setLoading(false)
+    }
+  }, [activeTrip])
+
+  const toggleFavorite = useCallback(async (userId, destinationId) => {
+    try {
+      // Check if already favorited
+      const { data: existing } = await supabase
+        .from('favorites')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('destination_id', destinationId)
+        .single()
+
+      if (existing) {
+        // Remove favorite
+        await supabase.from('favorites').delete().eq('id', existing.id)
+        return false
+      } else {
+        // Add favorite
+        await supabase.from('favorites').insert({ user_id: userId, destination_id: destinationId })
+        return true
+      }
+    } catch (err) {
+      // If single() throws because no row found, that's fine - add the favorite
+      if (err?.code === 'PGRST116') {
+        await supabase.from('favorites').insert({ user_id: userId, destination_id: destinationId })
+        return true
+      }
+      console.error('Failed to toggle favorite:', err)
+      return null
+    }
+  }, [])
+
   return (
     <TripContext.Provider value={{
       trips, activeTrip, formData, loading,
-      fetchUserTrips, createTrip, updateTrip, deleteTrip,
+      fetchUserTrips, createTrip, updateTrip, deleteTrip, saveTrip, toggleFavorite,
       setActiveTrip, setFormData
     }}>
       {children}

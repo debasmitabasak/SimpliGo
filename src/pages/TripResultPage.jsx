@@ -1,13 +1,13 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom'
-import { Map, Route, CreditCard, Compass, ChevronRight, CalendarDays, CloudSun } from 'lucide-react'
+import { Route, CreditCard, Compass, ChevronRight, CalendarDays, CloudSun } from 'lucide-react'
 import { useTrip } from '../context/TripContext'
 import { destinations, sourceCities } from '../data/destinations'
 import { calculateTotalBudget } from '../utils/budgetCalculator'
 import Tabs from '../components/common/Tabs'
 import TripSummary from '../components/planner/TripSummary'
 import RouteMap from '../components/planner/RouteMap'
-import TransportOptions from '../components/planner/TransportOptions'
+
 import BudgetBreakdown from '../components/planner/BudgetBreakdown'
 import Button from '../components/common/Button'
 import Loader from '../components/common/Loader'
@@ -30,7 +30,7 @@ export default function TripResultPage() {
 
   const [directions, setDirections] = useState(null)
   const [budget, setBudget] = useState(initialBudget)
-  const [transportSelection, setTransportSelection] = useState(null)
+
 
   // Build trip object from formData or activeTrip
   const trip = useMemo(() => {
@@ -58,22 +58,7 @@ export default function TripResultPage() {
     }
   }, [trip])
 
-  // Recalculate budget when transport changes
-  const handleTransportChange = (selection) => {
-    setTransportSelection(selection)
-    if (trip) {
-      const newBudget = calculateTotalBudget({
-        sourceId: (trip.source || trip.sourceData?.name || '').toLowerCase(),
-        destinationId: trip.destination,
-        days: trip.days || 4,
-        travelers: trip.travelers || 2,
-        budgetTier: trip.budgetTier || trip.budget_tier || 'standard',
-        transportMode: selection.mode,
-        transportTier: selection.tier
-      })
-      setBudget(newBudget)
-    }
-  }
+
 
   if (!trip) {
     return (
@@ -97,7 +82,9 @@ export default function TripResultPage() {
         <TripSummary
           trip={trip}
           directions={directions}
-          onSave={() => {}}
+          onSave={(savedTrip) => {
+            if (savedTrip) setActiveTrip(savedTrip)
+          }}
         />
       )
     },
@@ -113,19 +100,7 @@ export default function TripResultPage() {
         />
       )
     },
-    {
-      id: 'transport',
-      label: 'Transport',
-      icon: <Map size={16} />,
-      content: (
-        <TransportOptions
-          sourceId={(trip.source || trip.sourceData?.name || '').toLowerCase()}
-          destinationId={trip.destination}
-          travelers={trip.travelers || 2}
-          onSelect={handleTransportChange}
-        />
-      )
-    },
+
     {
       id: 'budget',
       label: 'Budget',
@@ -166,10 +141,8 @@ export default function TripResultPage() {
         <span>{trip.destinationData?.name}</span>
       </div>
 
-      <Tabs tabs={tabs} defaultIndex={0} />
-
-      {/* Actions */}
-      <div className="trip-actions">
+      {/* Actions - moved above tabs for visibility */}
+      <div className="trip-actions" style={{ marginTop: 0, marginBottom: 'var(--space-6)' }}>
         <Button
           variant="accent"
           icon={CalendarDays}
@@ -187,6 +160,8 @@ export default function TripResultPage() {
           Explore {trip.destinationData?.name}
         </Button>
       </div>
+
+      <Tabs tabs={tabs} defaultIndex={0} />
     </PageWrapper>
   )
 }

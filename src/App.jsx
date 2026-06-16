@@ -17,6 +17,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage'))
 const TripResultPage = lazy(() => import('./pages/TripResultPage'))
 const ExplorerPage = lazy(() => import('./pages/ExplorerPage'))
+const ExplorePage = lazy(() => import('./pages/ExplorePage'))
 const FoodGuidePage = lazy(() => import('./pages/FoodGuidePage'))
 const ShoppingGuidePage = lazy(() => import('./pages/ShoppingGuidePage'))
 const AccommodationPage = lazy(() => import('./pages/AccommodationPage'))
@@ -69,6 +70,7 @@ function App() {
                 } />
 
                 {/* Public destination routes */}
+                <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/explore/:destinationId" element={<ExplorerPage />} />
                 <Route path="/accommodation/:destinationId" element={<AccommodationPage />} />
                 <Route path="/food/:destinationId" element={<FoodGuidePage />} />

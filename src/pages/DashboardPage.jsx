@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin, Receipt, Compass, Sparkles } from 'lucide-react'
+import { MapPin, Receipt, Compass } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTrip } from '../context/TripContext'
 import { supabase } from '../lib/supabase'
@@ -12,7 +12,6 @@ import ExpenseOverview from '../components/dashboard/ExpenseOverview'
 import TravelReminders from '../components/dashboard/TravelReminders'
 import Button from '../components/common/Button'
 import '../styles/dashboard.css'
-import ComingSoon from '../components/common/ComingSoon'
 
 export default function DashboardPage() {
   const navigate = useNavigate()
@@ -86,7 +85,6 @@ export default function DashboardPage() {
           <BudgetSummary trips={trips} expenses={expenses} />
           <ExpenseOverview recentExpenses={expenses} />
           <SavedPlaces favorites={favorites} onRemove={handleRemoveFavorite} />
-          <ComingSoon icon={Sparkles} title="AI Personalized Picks" description="Based on your travel history — personalized destination recommendations" />
         </div>
       </div>
     </PageWrapper>

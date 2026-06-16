@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { useTrip } from '../../context/TripContext'
 import { Calendar, Users, MapPin, Route, Shield, BarChart3, Bookmark } from 'lucide-react'
 import { getWikiSummary } from '../../utils/wikiApi'
 import { predictCrowd } from '../../utils/crowdPredictor'
@@ -8,6 +10,8 @@ import Badge from '../common/Badge'
 import Button from '../common/Button'
 
 export default function TripSummary({ trip, directions, onSave }) {
+  const { user } = useAuth()
+  const { saveTrip } = useTrip()
   const [wikiDesc, setWikiDesc] = useState('')
   const [saved, setSaved] = useState(false)
 
@@ -23,9 +27,16 @@ export default function TripSummary({ trip, directions, onSave }) {
     }
   }, [dest?.name])
 
-  const handleSave = () => {
-    onSave?.()
-    setSaved(true)
+  const handleSave = async () => {
+    if (!user?.id) return
+    const result = await saveTrip({
+      ...trip,
+      user_id: user.id
+    })
+    if (result) {
+      setSaved(true)
+      onSave?.(result)
+    }
   }
 
   return (

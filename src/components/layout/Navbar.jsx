@@ -8,7 +8,7 @@ import '../../styles/layout.css'
 
 const navLinks = [
   { to: '/', label: 'Home', icon: Home },
-  { to: '/explore/goa', label: 'Explore', icon: Compass },
+  { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/plan', label: 'Plan Trip', icon: Map },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 ]
@@ -44,6 +44,9 @@ export default function Navbar() {
     const handleClick = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false)
+      }
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClick)
@@ -82,9 +85,6 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', handleKey)
   }, [])
 
-  useEffect(() => {
-    if (searchOpen && searchRef.current) searchRef.current.focus()
-  }, [searchOpen])
 
   return (
     <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
@@ -110,17 +110,26 @@ export default function Navbar() {
 
         <div className="navbar__actions">
           {/* Search */}
-          <div className="nav-search" style={{ display: 'flex', alignItems: 'center' }}>
-            <input
-              ref={searchRef}
-              className={`nav-search__input ${searchOpen ? 'nav-search__input--open' : ''}`}
-              value={searchQuery}
-              onChange={e => handleSearch(e.target.value)}
-              placeholder="Search destinations..."
-            />
-            <button className="navbar__theme-toggle" onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) { setSearchQuery(''); setSearchResults([]) } }} aria-label="Search">
-              <Search size={18} />
-            </button>
+          <div className="nav-search" ref={searchRef}>
+            <div className="nav-search__bar">
+              <Search size={16} className="nav-search__icon" />
+              <input
+                className="nav-search__input"
+                value={searchQuery}
+                onChange={e => handleSearch(e.target.value)}
+                onFocus={() => setSearchOpen(true)}
+                placeholder="Search destinations..."
+              />
+              {searchQuery && (
+                <button
+                  className="nav-search__clear"
+                  onClick={() => { setSearchQuery(''); setSearchResults([]) }}
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
             {searchOpen && searchResults.length > 0 && (
               <div className="nav-search__results">
                 <div className="nav-search__group">Destinations</div>

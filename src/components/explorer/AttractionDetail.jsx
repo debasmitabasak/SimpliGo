@@ -34,7 +34,7 @@ export default function AttractionDetail({ placeId, destinationId, isOpen, onClo
   )
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={place?.name || 'Loading...'} size="large">
+    <Modal isOpen={isOpen} onClose={onClose} title={place?.name || 'Loading...'} size="md">
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <div className="skeleton" style={{ height: 140 }} />
@@ -114,7 +114,7 @@ export default function AttractionDetail({ placeId, destinationId, isOpen, onClo
           {place.reviews?.length > 0 && (
             <div className="detail-reviews">
               <h4 style={{ marginBottom: 'var(--space-3)' }}>Reviews</h4>
-              {place.reviews.slice(0, 3).map((r, i) => (
+              {place.reviews.slice(0, 2).map((r, i) => (
                 <div key={i} className="detail-review">
                   <div className="detail-review__author">{r.author} · <Rating value={r.rating} size="sm" /></div>
                   <div className="detail-review__text">{r.text}</div>
