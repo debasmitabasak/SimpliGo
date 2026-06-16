@@ -49,6 +49,13 @@ export default function ItineraryPage() {
     }, 800)
   }
 
+  // Auto-generate itinerary when page loads with trip data
+  useEffect(() => {
+    if (!itinerary && !generating && dest && attractions.length > 0) {
+      handleGenerate()
+    }
+  }, [attractions, dest])
+
   const handleRemoveActivity = (dayNum, actId) => {
     setItinerary(prev => prev.map(day => {
       if (day.day !== dayNum) return day

@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase'
 import PageWrapper from '../components/layout/PageWrapper'
 import UpcomingTrips from '../components/dashboard/UpcomingTrips'
 import BudgetSummary from '../components/dashboard/BudgetSummary'
-import SavedPlaces from '../components/dashboard/SavedPlaces'
+
 import ExpenseOverview from '../components/dashboard/ExpenseOverview'
 import TravelReminders from '../components/dashboard/TravelReminders'
 import Button from '../components/common/Button'
@@ -18,13 +18,11 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const { trips, fetchUserTrips, deleteTrip } = useTrip()
   const [expenses, setExpenses] = useState([])
-  const [favorites, setFavorites] = useState([])
 
   useEffect(() => {
     if (user?.id) {
       fetchUserTrips(user.id)
       fetchExpenses()
-      fetchFavorites()
     }
   }, [user?.id])
 
@@ -35,17 +33,7 @@ export default function DashboardPage() {
     } catch { setExpenses([]) }
   }
 
-  const fetchFavorites = async () => {
-    try {
-      const { data } = await supabase.from('favorites').select('*').eq('user_id', user.id)
-      setFavorites(data || [])
-    } catch { setFavorites([]) }
-  }
 
-  const handleRemoveFavorite = async (favId) => {
-    try { await supabase.from('favorites').delete().eq('id', favId) } catch {}
-    setFavorites(prev => prev.filter(f => f.id !== favId))
-  }
 
   const handleDeleteTrip = async (tripId) => {
     if (window.confirm('Delete this trip? This cannot be undone.')) {
@@ -84,7 +72,6 @@ export default function DashboardPage() {
         <div>
           <BudgetSummary trips={trips} expenses={expenses} />
           <ExpenseOverview recentExpenses={expenses} />
-          <SavedPlaces favorites={favorites} onRemove={handleRemoveFavorite} />
         </div>
       </div>
     </PageWrapper>

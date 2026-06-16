@@ -130,25 +130,36 @@ export default function SavedTripsPage() {
     </div>
   )
 
+  // Combine favorites with saved trips to show in Favorite Destinations
+  const savedTrips = trips.filter(t => t.is_saved)
+  const savedDestinationIds = new Set([
+    ...favorites.map(f => f.destination_id),
+    ...savedTrips.map(t => t.destination)
+  ])
+
   const favoritesTab = (
     <div>
-      {favorites.length === 0 ? (
+      {savedDestinationIds.size === 0 ? (
         <div className="dash-empty">
           <div className="dash-empty__icon">❤️</div>
-          <p>No favorites — explore and save destinations you love!</p>
+          <p>No favorites — save trips or explore destinations you love!</p>
+          <Button variant="accent" onClick={() => navigate('/plan')}>Plan a Trip</Button>
         </div>
       ) : (
         <div className="attractions-grid">
-          {favorites.map(fav => {
-            const dest = destinations.find(d => d.id === fav.destination_id)
+          {[...savedDestinationIds].map(destId => {
+            const dest = destinations.find(d => d.id === destId)
             if (!dest) return null
+            const fav = favorites.find(f => f.destination_id === destId)
             return (
-              <div key={fav.id} className="attr-card" onClick={() => navigate(`/explore/${dest.id}`)}>
+              <div key={destId} className="attr-card" onClick={() => navigate(`/explore/${dest.id}`)}>
                 <div style={{ position: 'relative' }}>
                   <img className="attr-card__img" src={dest.image} alt={dest.name} />
-                  <button className="saved-place__heart" onClick={e => { e.stopPropagation(); handleRemoveFav(fav.id) }}>
-                    <Heart size={14} fill="#EF4444" />
-                  </button>
+                  {fav && (
+                    <button className="saved-place__heart" onClick={e => { e.stopPropagation(); handleRemoveFav(fav.id) }}>
+                      <Heart size={14} fill="#EF4444" />
+                    </button>
+                  )}
                 </div>
                 <div className="attr-card__body">
                   <div className="attr-card__name">{dest.name}</div>

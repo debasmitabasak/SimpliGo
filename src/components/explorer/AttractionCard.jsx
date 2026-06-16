@@ -11,8 +11,8 @@ export default function AttractionCard({ place, entryFee, onClick, selectable, s
   return (
     <div className={`attr-card ${selected ? 'attr-card--selected' : ''}`} onClick={onClick}>
       <div style={{ position: 'relative' }}>
-        {place.photoUrl ? (
-          <img className="attr-card__img" src={place.photoUrl} alt={place.name} loading="lazy" />
+        {(place.photoUrl || place.photos?.[0]) ? (
+          <img className="attr-card__img" src={place.photoUrl || place.photos[0]} alt={place.name} loading="lazy" />
         ) : (
           <div className="attr-card__img-placeholder"><MapPin size={32} /></div>
         )}

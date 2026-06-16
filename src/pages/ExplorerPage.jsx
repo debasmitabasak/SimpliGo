@@ -68,11 +68,20 @@ export default function ExplorerPage() {
     if (!window.google || selectedPlaces.length < 2) return
     setShowRouteMap(true)
 
+    setTimeout(() => {
+      document.querySelector('.route-map-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 300)
+
+    const getCoords = (p) => ({
+      lat: p.location?.lat ?? p.lat,
+      lng: p.location?.lng ?? p.lng
+    })
+
     const directionsService = new window.google.maps.DirectionsService()
-    const origin = { lat: selectedPlaces[0].lat, lng: selectedPlaces[0].lng }
-    const destination = { lat: selectedPlaces[selectedPlaces.length - 1].lat, lng: selectedPlaces[selectedPlaces.length - 1].lng }
+    const origin = getCoords(selectedPlaces[0])
+    const destination = getCoords(selectedPlaces[selectedPlaces.length - 1])
     const waypoints = selectedPlaces.slice(1, -1).map(p => ({
-      location: { lat: p.lat, lng: p.lng },
+      location: getCoords(p),
       stopover: true
     }))
 
@@ -184,7 +193,7 @@ export default function ExplorerPage() {
           <div className="route-map-container">
             <GoogleMap
               mapContainerStyle={{ width: '100%', height: '100%' }}
-              center={{ lat: selectedPlaces[0]?.lat || lat, lng: selectedPlaces[0]?.lng || lng }}
+              center={{ lat: selectedPlaces[0]?.location?.lat ?? selectedPlaces[0]?.lat ?? lat, lng: selectedPlaces[0]?.location?.lng ?? selectedPlaces[0]?.lng ?? lng }}
               zoom={12}
               options={{
                 fullscreenControl: true,
@@ -195,7 +204,7 @@ export default function ExplorerPage() {
             >
               {routeDirections && <DirectionsRenderer directions={routeDirections} options={{ polylineOptions: { strokeColor: '#0d9488', strokeWeight: 4 } }} />}
               {!routeDirections && selectedPlaces.map((p, i) => (
-                <Marker key={p.placeId} position={{ lat: p.lat, lng: p.lng }} label={{ text: String(i + 1), color: '#fff', fontWeight: 'bold' }} />
+                <Marker key={p.placeId} position={{ lat: p.location?.lat ?? p.lat, lng: p.location?.lng ?? p.lng }} label={{ text: String(i + 1), color: '#fff', fontWeight: 'bold' }} />
               ))}
             </GoogleMap>
           </div>

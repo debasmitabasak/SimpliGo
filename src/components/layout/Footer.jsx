@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Globe, MessageCircle, Users, PlayCircle, Mail, Phone } from 'lucide-react'
+import { Mail, Phone } from 'lucide-react'
 import '../../styles/layout.css'
 
 const quickLinks = [
@@ -26,12 +26,7 @@ export default function Footer() {
         <div className="footer__column">
           <div className="footer__brand-name">SimpliGo</div>
           <p className="footer__tagline">Your smart travel companion. Plan trips, explore destinations, and manage budgets — all in one place.</p>
-          <div className="footer__social">
-            <a href="#" className="footer__social-icon" aria-label="Website"><Globe size={18} /></a>
-            <a href="#" className="footer__social-icon" aria-label="Community"><MessageCircle size={18} /></a>
-            <a href="#" className="footer__social-icon" aria-label="Team"><Users size={18} /></a>
-            <a href="#" className="footer__social-icon" aria-label="YouTube"><PlayCircle size={18} /></a>
-          </div>
+
         </div>
 
         {/* Column 2 — Quick Links */}

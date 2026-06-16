@@ -11,9 +11,10 @@ import Button from '../common/Button'
 
 export default function TripSummary({ trip, directions, onSave }) {
   const { user } = useAuth()
-  const { saveTrip } = useTrip()
+  const { saveTrip, deleteTrip } = useTrip()
   const [wikiDesc, setWikiDesc] = useState('')
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const dest = trip.destinationData
   const safety = safetyData[trip.destination]
@@ -28,14 +29,27 @@ export default function TripSummary({ trip, directions, onSave }) {
   }, [dest?.name])
 
   const handleSave = async () => {
-    if (!user?.id) return
-    const result = await saveTrip({
-      ...trip,
-      user_id: user.id
-    })
-    if (result) {
-      setSaved(true)
-      onSave?.(result)
+    if (!user?.id || saving) return
+    setSaving(true)
+    try {
+      if (saved) {
+        if (trip.id && !String(trip.id).startsWith('local-')) {
+          await deleteTrip(trip.id)
+        }
+        setSaved(false)
+        onSave?.(null)
+      } else {
+        const result = await saveTrip({
+          ...trip,
+          user_id: user.id
+        })
+        if (result) {
+          setSaved(true)
+          onSave?.(result)
+        }
+      }
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -95,9 +109,9 @@ export default function TripSummary({ trip, directions, onSave }) {
             variant={saved ? 'success' : 'outline'}
             icon={Bookmark}
             onClick={handleSave}
-            disabled={saved}
+            disabled={saving}
           >
-            {saved ? 'Trip Saved ✓' : 'Save Trip'}
+            {saving ? 'Saving...' : saved ? 'Saved ✓ (Click to Unsave)' : 'Save Trip'}
           </Button>
         </div>
       </div>

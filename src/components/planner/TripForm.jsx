@@ -4,7 +4,7 @@ import { getDaysBetween } from '../../utils/dateUtils'
 import Button from '../common/Button'
 import { Check, MapPin, Calendar, Wallet, Sparkles, ArrowRight, ArrowLeft, User, Users, UserPlus, Heart } from 'lucide-react'
 
-const steps = ['Where', 'When', 'Style', 'Interests']
+const steps = ['Where', 'When', 'Style']
 
 const budgetOptions = [
   { id: 'budget', title: 'Budget', symbol: '₹', range: '₹800-1,500/day', desc: 'Basic stays, local food' },
@@ -73,13 +73,11 @@ export default function TripForm({ onSubmit }) {
       if (!form.budgetTier) return setError('Select a budget range'), false
       if (!form.travelType) return setError('Select a travel type'), false
     }
-    if (step === 3) {
-      if (form.interests.length === 0) return setError('Select at least one interest'), false
-    }
+
     return true
   }
 
-  const next = () => { if (validate()) setStep(s => Math.min(s + 1, 3)) }
+  const next = () => { if (validate()) setStep(s => Math.min(s + 1, 2)) }
   const back = () => { setError(''); setStep(s => Math.max(s - 1, 0)) }
 
   const handleSubmit = () => {
@@ -108,7 +106,7 @@ export default function TripForm({ onSubmit }) {
   // Filter travel types based on number of travelers
   const filteredTravelTypes = travelTypes.filter(t => {
     if (form.travelers === 1) return t.id === 'solo'
-    if (form.travelers === 2) return true // show all for 2 travelers
+    if (form.travelers === 2) return t.id !== 'solo' // 2 travelers can't be solo
     if (form.travelers > 2) return t.id !== 'solo' && t.id !== 'couple'
     return true
   })
@@ -218,30 +216,35 @@ export default function TripForm({ onSubmit }) {
           </>
         )}
 
-        {step === 3 && (
-          <>
-            <h2><Sparkles size={20} style={{ display: 'inline', marginRight: 8 }} />Your Interests</h2>
-            <p>What do you enjoy most while traveling?</p>
-            <div className="interest-chips">
-              {interests.map(i => (
-                <button key={i.id} type="button" className={`interest-chip ${form.interests.includes(i.id) ? 'interest-chip--selected' : ''}`} onClick={() => toggleInterest(i.id)}>
-                  <span>{i.emoji}</span> {i.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+
       </div>
 
       {/* Error */}
-      {error && <div className="auth-error" style={{ marginTop: 'var(--space-4)' }}><span>⚠️</span> {error}</div>}
+      {error && (
+        <div style={{
+          marginTop: 'var(--space-4)',
+          padding: 'var(--space-3) var(--space-4)',
+          borderRadius: 'var(--radius-md)',
+          background: 'var(--danger-light)',
+          border: '1px solid var(--danger)',
+          color: 'var(--danger)',
+          fontSize: 'var(--fs-sm)',
+          fontWeight: 'var(--fw-medium)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--space-2)',
+          animation: 'fadeInDown 200ms ease'
+        }}>
+          <span style={{ fontSize: '1.1rem' }}>⚠️</span> {error}
+        </div>
+      )}
 
       {/* Navigation */}
       <div className="trip-form__nav">
         {step > 0 ? (
           <Button variant="ghost" icon={ArrowLeft} onClick={back}>Back</Button>
         ) : <div />}
-        {step < 3 ? (
+        {step < 2 ? (
           <Button variant="primary" icon={ArrowRight} iconPosition="right" onClick={next}>Next</Button>
         ) : (
           <Button variant="accent" size="lg" icon={Sparkles} iconPosition="right" onClick={handleSubmit}>
